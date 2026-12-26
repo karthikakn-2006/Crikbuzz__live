@@ -9,9 +9,24 @@ A live cricket match centre demo: ball-by-ball scoring, over predictions, fan ch
 - Predict the next over: `0-5`, `6-10` or `11+` runs (10 points if right, 3 for an adjacent bucket), with a leaderboard
 - Fan chat with rate limiting and abuse filtering
 - "Ask the match" questions and innings summary
-- Voice commentary (English, Tamil, Hindi, depending on the browser), colour themes and TV mode
+- Voice commentary for real matches (English, Tamil, Hindi, depending on the browser)
+- Mini cricket game on the Home page
 - Saved login, wicket / four / six alerts while the app is open in a background tab, and Web Push alerts for wickets (needs login and notification permission)
 - Real match list and questions about real matches (needs `CRICKET_API_KEY`)
+
+## Pages
+Menu order:
+
+| Page | What it shows |
+|---|---|
+| Home | Dashboard: Live, Upcoming and Results counts, next matches, real live score, star players and the mini game |
+| Matches | Real live, upcoming and finished matches |
+| Live | Real live scores and updates |
+| Chat | Fan chat |
+| AI bot | Questions about real matches |
+| Simulation | Practice match with scoreboard, ground, stats, predictions, leaderboard and match chatbot |
+
+All pages use the dark green background from the login page, with light boxes that grow to fit their text. The Live, Upcoming and Results counts need `CRICKET_API_KEY`; without it they show a dash.
 
 ## Tech stack
 Node.js, Express 5, `ws` (WebSocket), built-in `node:sqlite`, `web-push`, optional Redis, and a single-file HTML/CSS/JS front end
@@ -36,7 +51,7 @@ $c = Read-Host "Cricket key"; $l = Read-Host "Groq key"; $s = [guid]::NewGuid().
 
 Never upload `.env` to GitHub. On Render, add the same three names under **Environment**.
 
-## Quick start
+## Quick start (macOS, Linux)
 Needs **Node.js 22.13 or newer**.
 
 ```bash
@@ -46,27 +61,29 @@ npm start
 
 Open http://localhost:3000
 
+After updating the files, press `Ctrl + F5` in the browser to load the new design.
+
 ## Settings
 All are environment variables, and all are optional.
 
 | Name | Purpose | Default |
 |---|---|---|
 | `PORT` | Server port | `3000` |
-| `CRICKET_API_KEY` | cricketdata.org key for real matches | on |
+| `CRICKET_API_KEY` | cricketdata.org key for real matches | off |
 | `CRICKET_LIVE_SECONDS` | Refresh gap while a real match is live | `180` |
 | `DB` | SQLite file path | `krikbuzz.db` |
 | `SECRET` | Signs login tokens. Set it so logins survive a restart | random on each start |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates an admin account (if the email is not already registered) | none |
-| `LLM_API_KEY` | Turns on AI features | on |
+| `LLM_API_KEY` | Turns on AI features | off |
 | `LLM_MODEL` | AI model name | `openai/gpt-oss-20b` |
 | `AI_COMMENTARY` | Set to `0` to turn AI commentary off | on with a key |
 | `LLM_URL` | Any OpenAI-compatible chat completions URL | Groq |
 | `AI_GAP_SECONDS` | Minimum gap between AI commentary calls | `20` |
 | `CRICKET_API_URL` | Cricket API base URL | `https://api.cricapi.com/v1` |
-| `REDIS_URL` | Shares broadcasts and rate limits between instances | on |
-| `LEADER_URL` | Makes this instance a WebSocket hub that forwards to the first one | on |
+| `REDIS_URL` | Shares broadcasts and rate limits between instances | off |
+| `LEADER_URL` | Makes this instance a WebSocket hub that forwards to the first one | off |
 
-With an AI key the app uses template commentary, keyword-based answers and a word-list chat filter.
+Without an AI key the app uses template commentary, keyword-based answers and a word-list chat filter.
 
 ## Tests
 ```bash
@@ -79,18 +96,20 @@ To test another server, set `URL`, for example `URL=https://your-app.example npm
 | Method and path | Purpose | Login |
 |---|---|---|
 | `GET /api/health` | Health check | No |
-| `POST /api/auth/signup`, `/api/auth/login` | Create account, log in | Yes |
+| `POST /api/auth/signup`, `/api/auth/login` | Create account, log in | No |
 | `GET /api/auth/me` | Check a saved login | Yes |
-| `GET /api/matches` | Current score | Yes |
+| `GET /api/matches` | Current score | No |
 | `GET /api/matches/demo/balls?since=0` | Balls after a sequence number | No |
 | `GET /api/matches/demo/summary` | Innings summary | No |
-| `GET /api/matches/demo/leaderboard` | Prediction points | Yes |
+| `GET /api/matches/demo/leaderboard` | Prediction points | No |
 | `POST /api/matches/demo/predictions` | Predict the next over | Yes |
+| `GET`, `POST /api/matches/demo/chat` | Read, send chat | To send |
+| `POST /api/matches/demo/ask` | Ask about the match | No |
 | `POST /api/matches/demo/simulate` | Bowl one ball | Admin |
 | `GET /api/push/key` | Public key for push alerts | No |
 | `POST /api/push/subscribe` | Save a push subscription | Yes |
-| `GET /api/cricket` | Real matches | Yes |
-| `POST /api/cricket/ask` | Ask about real matches | Yes |
+| `GET /api/cricket` | Real matches | No |
+| `POST /api/cricket/ask` | Ask about real matches | No |
 
 Live updates: `ws://localhost:3000/ws?matchId=demo&since=0`
 
@@ -106,8 +125,9 @@ Live updates: `ws://localhost:3000/ws?matchId=demo&since=0`
 | `ARCHITECTURE.md` | Design notes |
 
 ## Push to GitHub
-1. On github.com, create a **new empty repository** named `krikbuzz-live` (do not add a README).
-2. Install [Git](https://git-scm.com), then run these inside the project folder, replacing `YOUR-USERNAME`:
+**In the browser:** create a repository named `krikbuzz-live`, click **uploading an existing file**, drag in all the files from inside the project folder, then **Commit changes**. Do not upload `.env`, `node_modules` or `krikbuzz.db*`.
+
+**With Git**, replacing `YOUR-USERNAME`:
 
 ```bash
 git init
@@ -119,14 +139,13 @@ git remote add origin https://github.com/YOUR-USERNAME/krikbuzz-live.git
 git push -u origin main
 ```
 
-For later changes: `git add .`, `git commit -m "message"`, `git push`.
+## Deploy on Render
+GitHub stores the code. GitHub Pages cannot run this app, because it needs the Node server.
 
-## Deploy
-GitHub stores the code. GitHub Pages serves static files only, so it cannot run `server.js`.
-
-**Full app (Render):** New → Blueprint → pick this repo. Add `LLM_API_KEY` if you want AI features.
-
-**GitHub Pages** cannot run this app, because it needs the Node server.
+1. Sign in to render.com with GitHub.
+2. Choose **New → Blueprint** and pick this repository. `render.yaml` holds the setup.
+3. Enter the keys you want: `CRICKET_API_KEY`, `LLM_API_KEY`, `LLM_MODEL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`. `SECRET` is generated for you.
+4. Click **Apply** and open the `onrender.com` link when the deploy finishes.
 
 ## Known limitations
 - On Render's free plan, users, chat and points are lost on restart. Keeping them needs a persistent disk (paid) or an external database.
