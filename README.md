@@ -69,21 +69,21 @@ All are environment variables, and all are optional.
 | Name | Purpose | Default |
 |---|---|---|
 | `PORT` | Server port | `3000` |
-| `CRICKET_API_KEY` | cricketdata.org key for real matches | off |
+| `CRICKET_API_KEY` | cricketdata.org key for real matches | on |
 | `CRICKET_LIVE_SECONDS` | Refresh gap while a real match is live | `180` |
 | `DB` | SQLite file path | `krikbuzz.db` |
 | `SECRET` | Signs login tokens. Set it so logins survive a restart | random on each start |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates an admin account (if the email is not already registered) | none |
-| `LLM_API_KEY` | Turns on AI features | off |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Creates an admin account (if the email is not already registered) | karthikakn07@gmail.com |
+| `LLM_API_KEY` | Turns on AI features | on |
 | `LLM_MODEL` | AI model name | `openai/gpt-oss-20b` |
-| `AI_COMMENTARY` | Set to `0` to turn AI commentary off | on with a key |
+| `AI_COMMENTARY` | Set to `0` to turn AI commentary on | on with a key |
 | `LLM_URL` | Any OpenAI-compatible chat completions URL | Groq |
 | `AI_GAP_SECONDS` | Minimum gap between AI commentary calls | `20` |
 | `CRICKET_API_URL` | Cricket API base URL | `https://api.cricapi.com/v1` |
-| `REDIS_URL` | Shares broadcasts and rate limits between instances | off |
-| `LEADER_URL` | Makes this instance a WebSocket hub that forwards to the first one | off |
+| `REDIS_URL` | Shares broadcasts and rate limits between instances | on |
+| `LEADER_URL` | Makes this instance a WebSocket hub that forwards to the first one | on |
 
-Without an AI key the app uses template commentary, keyword-based answers and a word-list chat filter.
+With an AI key the app uses template commentary, keyword-based answers and a word-list chat filter.
 
 ## Tests
 ```bash
@@ -96,20 +96,20 @@ To test another server, set `URL`, for example `URL=https://your-app.example npm
 | Method and path | Purpose | Login |
 |---|---|---|
 | `GET /api/health` | Health check | No |
-| `POST /api/auth/signup`, `/api/auth/login` | Create account, log in | No |
+| `POST /api/auth/signup`, `/api/auth/login` | Create account, log in | Yes |
 | `GET /api/auth/me` | Check a saved login | Yes |
-| `GET /api/matches` | Current score | No |
-| `GET /api/matches/demo/balls?since=0` | Balls after a sequence number | No |
-| `GET /api/matches/demo/summary` | Innings summary | No |
-| `GET /api/matches/demo/leaderboard` | Prediction points | No |
+| `GET /api/matches` | Current score | Yes |
+| `GET /api/matches/demo/balls?since=0` | Balls after a sequence number | Yes |
+| `GET /api/matches/demo/summary` | Innings summary | Yes |
+| `GET /api/matches/demo/leaderboard` | Prediction points | Yes |
 | `POST /api/matches/demo/predictions` | Predict the next over | Yes |
 | `GET`, `POST /api/matches/demo/chat` | Read, send chat | To send |
-| `POST /api/matches/demo/ask` | Ask about the match | No |
+| `POST /api/matches/demo/ask` | Ask about the match | Yes |
 | `POST /api/matches/demo/simulate` | Bowl one ball | Admin |
-| `GET /api/push/key` | Public key for push alerts | No |
+| `GET /api/push/key` | Public key for push alerts | Yes |
 | `POST /api/push/subscribe` | Save a push subscription | Yes |
-| `GET /api/cricket` | Real matches | No |
-| `POST /api/cricket/ask` | Ask about real matches | No |
+| `GET /api/cricket` | Real matches | Yes |
+| `POST /api/cricket/ask` | Ask about real matches | Yes |
 
 Live updates: `ws://localhost:3000/ws?matchId=demo&since=0`
 
